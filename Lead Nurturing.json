@@ -1,0 +1,376 @@
+{
+  "name": "Lead Nurturing",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "12530_14lB7NJpTsrrU8roYPEhMCgLsnnceB4R7oLo-8",
+          "mode": "list",
+          "cachedResultName": "Lead Form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12530_14lB7NJpTsrrU8roYPEhMCgLsnnceB4R7oLo-8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1030786683,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12530_14lB7NJpTsrrU8roYPEhMCgLsnnceB4R7oLo-8/edit#gid=1030786683"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        416
+      ],
+      "id": "dd926e22-33ac-4951-8914-11c42a20e50d",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "C76Fk1E37cZa1HDw",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        176,
+        416
+      ],
+      "id": "ee3d258e-3706-44b3-a6cf-97a511ddb78b",
+      "name": "Wait",
+      "webhookId": "fca86c65-b600-4988-95b3-7d66c0777a5f"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a lead nurturing assistant. Your job is to write an email to a new lead who just filled out the form on our website which is an AI consulting website. Your name is Pam and you work as a customer service representative for ABC corp. Make sure your email is friendly and always signs off in a professional way. You should never include any placeholders like [Lead's Name], [Your Name], [Your Company], etc. Please only address the lead by their first name if they entered their full name.\n\nHere is information about the lead:\nName: {{ $json.Name }}\nEmail: {{ $json['Email Address'] }}\nServices Interested In: {{ $json['Services Interested In'] }}\nBudget Range: {{ $json['Budget Range'] }}\nPreferred Contact Time: {{ $json['Preferred Contact Time'] }}\nAdditional Comments: {{ $json['Additional Comments'] }}\n\nYour email should be very personalized based on what they entered into the form. You should thank them for their interest that they specified and include any relevant information. At the end please include a call to action like if they have any questions or if they'd like to schedule a discovery call.\n\nYou should also output three fields separately. One for the email subject called \"Subject\", one for the email body called \"Body\", and one called \"Tag\". The fields must always be \"Subject\", \"Body\", and \"Tag\" or the automation will break.\n\nThe subject should always start with \"ABC Corp:\" then a brief description of the email. \n\nHere is how you will decide the value for \"Tag\":\nHigh-Value Lead\nDescription: A lead with a high budget, interest in premium services, or specific, urgent needs.\nIndicators:\nBudget Range: Over $10,000\nService Interest: Premium Package, Consulting, or any high-value service \nProject Timeline: Immediate\nPurpose of Tagging: These leads represent significant business opportunities and should be prioritized. Follow-up should be prompt, offering premium service options and/or direct scheduling links.\n\nMedium-Value Lead\nDescription: A lead with a moderate budget and interest in standard services, expressing an intermediate level of urgency.\nIndicators:\nBudget Range: $5,000 - $10,000\nService Interest: Product Demo, Consulting, Standard Services\nProject Timeline: Within 1 month \nPurpose of Tagging: Medium-value leads are potential long-term clients. Tailor responses with mid-range offers, provide detailed resources about standard services, and include flexible scheduling options.\n\nLow-Value Lead\nDescription: A lead with a limited budget, flexcible project timeline, and interest in basic sergices or inital exploration.\nIndicators:\nBudget Range: Under $5,000\nService Interest: Basic Package, Introductory Consultation\nProject Timeline: Flexible\nPurpose of Tagging: Leads tagged as low-value may be in early research stages or seeking cost-effective solutions. Offer introductory resources or suggest free consultation options to keep them engaged without high-priority follow-ups.\n\nHot Lead \nDescription: A lead with an immediate need or very short project timeline, regardless of budget.",
+              "role": "system"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        400,
+        416
+      ],
+      "id": "c813e29a-f493-4073-987d-eb9222976753",
+      "name": "Create Email & Tag",
+      "credentials": {
+        "openAiApi": {
+          "id": "qlf1Xu7az5kdzyii",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C09B0CE7A31",
+          "mode": "list",
+          "cachedResultName": "all-n8n"
+        },
+        "text": "=New {{ $json.message.content.Tag }} Alert! 🚀 \nName: {{ $('Google Sheets Trigger').item.json.Name }}\nInterest: {{ $('Google Sheets Trigger').item.json['Services Interested In'] }}\nBudget: {{ $('Google Sheets Trigger').item.json['Budget Range'] }}\nCheck the lead in Google Sheets for more details! 👇\nhttps://docs.google.com/spreadsheets/d/12530_14lB7NJpTsrrU8roYPEhMCgLsnnceB4R7oLo-8/edit?usp=sharing",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        752,
+        608
+      ],
+      "id": "c12a7d70-7385-4d84-8ec7-c1cf9a6102ac",
+      "name": "Notify Team",
+      "webhookId": "2aa3b3f9-eaf7-4bd6-b04a-d62b16003204",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "vsJx2syOroR168pA",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "12530_14lB7NJpTsrrU8roYPEhMCgLsnnceB4R7oLo-8",
+          "mode": "list",
+          "cachedResultName": "Lead Form (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12530_14lB7NJpTsrrU8roYPEhMCgLsnnceB4R7oLo-8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1030786683,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12530_14lB7NJpTsrrU8roYPEhMCgLsnnceB4R7oLo-8/edit#gid=1030786683"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Google Sheets Trigger').item.json.Name }}",
+            "Status": "={{ $('Google Sheets Trigger').item.json.Name }} was contacted by email on {{ $now.toFormat('MMMM dd, yyyy, h:mm a') }}. The team has also been notified via Slack.",
+            "Tag": "={{ $json.message.content.Tag }}"
+          },
+          "matchingColumns": [
+            "Name"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Services Interested In",
+              "displayName": "Services Interested In",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Budget Range",
+              "displayName": "Budget Range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Preferred Contact Time",
+              "displayName": "Preferred Contact Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Project Timeline",
+              "displayName": "Project Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Additional Comments",
+              "displayName": "Additional Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tag",
+              "displayName": "Tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        416
+      ],
+      "id": "151e8ceb-fdd4-450f-8fe5-03fb69359573",
+      "name": "Update Status & Tag",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xDdCiSCAjkSdDkWu",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Google Sheets Trigger').item.json['Email Address'] }}",
+        "subject": "={{ $json.message.content.Subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message.content.Body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        752,
+        224
+      ],
+      "id": "f02de975-fd26-4b64-8090-4df66752b00a",
+      "name": "Send Email",
+      "webhookId": "14ca35f7-a014-446b-bda0-6127fa78c60c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CWUnGHMFHUENgT9X",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Create Email & Tag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Email & Tag": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update Status & Tag",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "21f37622-3b02-45b2-8c4a-25841e9884db",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "965c8b23ba95b43b7ab34873d354f63deff0a91b63e6a23b82f80477967ef71c"
+  },
+  "id": "ccNhu3oFsZaO28lH",
+  "tags": []
+}
